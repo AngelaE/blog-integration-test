@@ -1,20 +1,36 @@
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting;
+using BookApi.Configuration;
+using BookApi.Store;
+using BookStats.Autorest;
+using Microsoft.OpenApi;
 
-namespace BookApi
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+
+builder.Services.AddSingleton<IBookStore, InMemoryBookStore>();
+builder.Services.AddSingleton<IServiceDiscovery, ServiceDiscovery>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IBookStatsClient, BookStatsClient>(services =>
 {
-  public class Program
-  {
-    public static void Main(string[] args)
-    {
-      CreateHostBuilder(args).Build().Run();
-    }
+  var httpClient = services.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(IBookStatsClient));
+  return new BookStatsClient(services.GetRequiredService<IServiceDiscovery>().GetServiceUri("bookstats"), httpClient);
+});
 
-    public static IHostBuilder CreateHostBuilder(string[] args) =>
-        Host.CreateDefaultBuilder(args)
-            .ConfigureWebHostDefaults(webBuilder =>
-            {
-              webBuilder.UseStartup<Startup>();
-            });
-  }
+builder.Services.AddOpenApi(options =>
+    // By default enums which are sent as string have no type in the OpenAPI document. Client generators may then expect numbers.
+    options.AddSchemaTransformer((schema, context, cancellationToken) =>
+    {
+      if (context.JsonTypeInfo.Type.IsEnum) schema.Type = JsonSchemaType.String;
+      return Task.CompletedTask;
+    }));
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+  app.MapOpenApi();
 }
+
+app.MapControllers();
+
+app.Run();

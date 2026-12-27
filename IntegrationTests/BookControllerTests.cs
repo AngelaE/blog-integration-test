@@ -15,12 +15,12 @@ using Type = IntegrationTests.Clients.Models.Type;
 
 namespace BookApi.IntegrationTests
 {
-  public class BookControllerTests : IClassFixture<DefaultTestWebApplicationFactory<Startup>>
+  public class BookControllerTests : IClassFixture<DefaultTestWebApplicationFactory<Program>>
   {
-    private readonly DefaultTestWebApplicationFactory<Startup> _factory;
+    private readonly DefaultTestWebApplicationFactory<Program> _factory;
     private ITestOutputHelper _outputHelper;
 
-    public BookControllerTests(DefaultTestWebApplicationFactory<Startup> factory, ITestOutputHelper outputHelper)
+    public BookControllerTests(DefaultTestWebApplicationFactory<Program> factory, ITestOutputHelper outputHelper)
     {
       _factory = factory;
       _outputHelper = outputHelper;

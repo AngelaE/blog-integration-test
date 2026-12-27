@@ -10,12 +10,12 @@ using Xunit.Abstractions;
 
 namespace BookApi.IntegrationTests
 {
-  public class BookControllerWireMockTests : IClassFixture<DefaultTestWebApplicationFactory<Startup>>
+  public class BookControllerWireMockTests : IClassFixture<DefaultTestWebApplicationFactory<Program>>
   {
-    private readonly DefaultTestWebApplicationFactory<Startup> _factory;
+    private readonly DefaultTestWebApplicationFactory<Program> _factory;
     private ITestOutputHelper _outputHelper;
 
-    public BookControllerWireMockTests(DefaultTestWebApplicationFactory<Startup> factory, ITestOutputHelper outputHelper)
+    public BookControllerWireMockTests(DefaultTestWebApplicationFactory<Program> factory, ITestOutputHelper outputHelper)
     {
       _factory = factory;
       _outputHelper = outputHelper;

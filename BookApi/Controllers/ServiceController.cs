@@ -6,8 +6,7 @@ namespace BookApi.Controllers
   [ApiController]
   public class ServiceController : ControllerBase
   {
-    [HttpGet]
-    [Route("ping")]
+    [HttpGet("ping", Name = "Ping")]
     public ActionResult Ping()
     {
       return Ok("Service is up");

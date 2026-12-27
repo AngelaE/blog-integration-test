@@ -6,7 +6,6 @@ using BookStats.Autorest.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Swashbuckle.AspNetCore.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -35,15 +34,13 @@ namespace BookApi.Controllers
     /// Get the list of all books
     /// </summary>
     /// <returns></returns>
-    [HttpGet]
-    [SwaggerOperation(OperationId = "GetAll")]
+    [HttpGet(Name = "GetAllBooks")]
     public async Task<IEnumerable<Book>> Get()
     {
       return await _bookStore.GetBooks();
     }
 
-    [HttpGet]
-    [Route("{bookId:int}")]
+    [HttpGet("{bookId:int}", Name = "GetBook")]
     [ProducesResponseType(typeof(BookWithStats), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(int bookId)
     {
@@ -66,7 +63,7 @@ namespace BookApi.Controllers
       });
     }
 
-    [HttpPost]
+    [HttpPost(Name = "StoreBook")]
     [ProducesResponseType(typeof(Book), StatusCodes.Status200OK)]
     public async Task<IActionResult> StoreBook(Book book)
     {
