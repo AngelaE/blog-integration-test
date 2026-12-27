@@ -1,21 +1,19 @@
 using BookApi.Store;
-using FluentAssertions;
+using AwesomeAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
-using System.Threading.Tasks;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BookApi.IntegrationTests
 {
-  public class BookControllerWireMockTests : IClassFixture<DefaultTestWebApplicationFactory<Startup>>
+  public class BookControllerWireMockTests : IClassFixture<DefaultTestWebApplicationFactory<Program>>
   {
-    private readonly DefaultTestWebApplicationFactory<Startup> _factory;
+    private readonly DefaultTestWebApplicationFactory<Program> _factory;
     private ITestOutputHelper _outputHelper;
 
-    public BookControllerWireMockTests(DefaultTestWebApplicationFactory<Startup> factory, ITestOutputHelper outputHelper)
+    public BookControllerWireMockTests(DefaultTestWebApplicationFactory<Program> factory, ITestOutputHelper outputHelper)
     {
       _factory = factory;
       _outputHelper = outputHelper;
@@ -26,12 +24,12 @@ namespace BookApi.IntegrationTests
     public async Task Get_Books_returns_Book_Without_Stats()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
       var createdBook = await AddBook();
       _factory.BookStats.Reset();
 
       // Act
-      var book = await bookApiClient.Books.GetAsync(createdBook.Id);
+      var book = await bookApiClient.GetBookAsync(createdBook.Id);
 
       // Assert
       book.Should().NotBeNull();
@@ -42,18 +40,18 @@ namespace BookApi.IntegrationTests
     public async Task Get_Books_returns_Book_With_Stats_if_wiremock_is_started()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
       var createdBook = await AddBook();
       _factory.BookStats.Reset();
       _factory.BookStats.Given(
           Request.Create().WithPath("/bookstat/1").UsingGet())
         .RespondWith(
           Response.Create()
-          .WithBodyAsJson(new BookStats.Autorest.Models.BookStatsModel { BookId = 1, CopiesSold = 99 })
+          .WithBodyAsJson(new { bookId = 1, copiesSold = 99 })
           .WithStatusCode(200));
 
       // Act
-      var book = await bookApiClient.Books.GetAsync(createdBook.Id);
+      var book = await bookApiClient.GetBookAsync(createdBook.Id);
 
       // Assert
       book.Should().NotBeNull();

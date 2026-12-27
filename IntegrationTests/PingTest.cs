@@ -1,14 +1,13 @@
 using Microsoft.AspNetCore.Mvc.Testing;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace BookApi.IntegrationTests
 {
-  public class PingTest : IClassFixture<WebApplicationFactory<Startup>>
+  public class PingTest : IClassFixture<WebApplicationFactory<Program>>
   {
-    private readonly WebApplicationFactory<Startup> _factory;
+    private readonly WebApplicationFactory<Program> _factory;
 
-    public PingTest(WebApplicationFactory<Startup> factory)
+    public PingTest(WebApplicationFactory<Program> factory)
     {
       _factory = factory;
     }

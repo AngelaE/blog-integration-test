@@ -1,20 +1,32 @@
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting;
+using BookApi.Configuration;
+using BookApi.Store;
+using BookStats.Client;
+using Microsoft.OpenApi;
 
-namespace BookApi
-{
-  public class Program
-  {
-    public static void Main(string[] args)
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+
+builder.Services.AddSingleton<IBookStore, InMemoryBookStore>();
+builder.Services.AddSingleton<IServiceDiscovery, ServiceDiscovery>();
+builder.Services.AddHttpClient<IBookStatsClient, BookStatsClient>((services, httpClient) =>
+    httpClient.BaseAddress = services.GetRequiredService<IServiceDiscovery>().GetServiceUri("bookstats"));
+
+builder.Services.AddOpenApi(options =>
+    // By default enums which are sent as string have no type in the OpenAPI document. NSwag would generate a client which expects numbers.
+    options.AddSchemaTransformer((schema, context, cancellationToken) =>
     {
-      CreateHostBuilder(args).Build().Run();
-    }
+      if (context.JsonTypeInfo.Type.IsEnum) schema.Type = JsonSchemaType.String;
+      return Task.CompletedTask;
+    }));
 
-    public static IHostBuilder CreateHostBuilder(string[] args) =>
-        Host.CreateDefaultBuilder(args)
-            .ConfigureWebHostDefaults(webBuilder =>
-            {
-              webBuilder.UseStartup<Startup>();
-            });
-  }
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+  app.MapOpenApi();
 }
+
+app.MapControllers();
+
+app.Run();

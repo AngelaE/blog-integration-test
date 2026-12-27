@@ -1,16 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Autorest\code-model-v1" />
-    <None Remove="code-model-v1" />
+    <PackageReference Include="NSwag.MSBuild" Version="14.8.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Rest.ClientRuntime" Version="2.3.22" />
-  </ItemGroup>
+  <!-- Generate the client from bookstats.yaml before compiling -->
+  <PropertyGroup>
+    <ClientSpec>$(MSBuildProjectDirectory)/bookstats.yaml</ClientSpec>
+  </PropertyGroup>
+  <Target Name="SetClientFile">
+    <PropertyGroup>
+      <ClientFile>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)BookStatsClient.g.cs</ClientFile>
+    </PropertyGroup>
+  </Target>
+  <Target Name="GenerateClient" BeforeTargets="CoreCompile" DependsOnTargets="SetClientFile" Inputs="$(ClientSpec);$(MSBuildProjectFile)" Outputs="$(ClientFile)">
+    <Exec Command="$(NSwagExe_Net100) openapi2csclient /input:&quot;$(ClientSpec)&quot; /output:&quot;$(ClientFile)&quot; /namespace:BookStats.Client /className:BookStatsClient /generateClientInterfaces:true /useBaseUrl:false /jsonLibrary:SystemTextJson" />
+  </Target>
+  <Target Name="IncludeClient" BeforeTargets="CoreCompile" AfterTargets="GenerateClient">
+    <ItemGroup>
+      <Compile Include="$(ClientFile)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

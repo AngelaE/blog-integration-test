@@ -31,4 +31,4 @@ components:
           format: int32
         copiesSold:
           type: integer
-          format: int632
+          format: int32

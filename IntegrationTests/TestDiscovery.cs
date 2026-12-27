@@ -1,5 +1,4 @@
 ﻿using BookApi.Configuration;
-using System;
 using WireMock.Server;
 
 namespace IntegrationTests

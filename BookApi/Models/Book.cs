@@ -1,7 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace BookApi.Models
 {
+  // The attribute applies to the API and to the OpenAPI document. With AddControllers().AddJsonOptions(...)
+  // the API would use strings, but the document would still describe the enum as integer.
+  [JsonConverter(typeof(JsonStringEnumConverter<Type>))]
   public enum Type
   {
     Hardcover,

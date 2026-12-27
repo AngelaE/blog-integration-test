@@ -4,14 +4,13 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System.Linq;
 using WireMock.Server;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace IntegrationTests
 {
-  public class DefaultTestWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup>
-        where TStartup : class
+  public class DefaultTestWebApplicationFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
+        where TEntryPoint : class
   {
     public ITestOutputHelper TestOutputHelper { get; set; }
     public WireMockServer BookStats { get; private set; }
@@ -19,12 +18,11 @@ namespace IntegrationTests
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
       BookStats = WireMockServer.Start();
-      var discovery = new TestDiscovery(BookStats);
 
       // Register the xUnit logger
       builder.ConfigureLogging(loggingBuilder =>
       {
-        loggingBuilder.AddProvider(new XUnitLoggerProvider(TestOutputHelper));
+        loggingBuilder.AddProvider(new XUnitLoggerProvider(() => TestOutputHelper));
       });
       builder.ConfigureServices(services =>
       {
