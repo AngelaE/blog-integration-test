@@ -2,6 +2,7 @@ using BookApi.Store;
 using FluentAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
+using System.Text.Json;
 using System.Threading.Tasks;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -49,7 +50,9 @@ namespace BookApi.IntegrationTests
           Request.Create().WithPath("/bookstat/1").UsingGet())
         .RespondWith(
           Response.Create()
-          .WithBodyAsJson(new { bookId = 1, copiesSold = 99 })
+          .WithHeader("Content-Type", "application/json")
+          // the generated models have System.Text.Json attributes, which WithBodyAsJson ignores
+          .WithBody(JsonSerializer.Serialize(new BookStats.Client.BookStats { BookId = 1, CopiesSold = 99 }))
           .WithStatusCode(200));
 
       // Act
