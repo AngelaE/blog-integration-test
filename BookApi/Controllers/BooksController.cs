@@ -1,8 +1,7 @@
 ﻿using BookApi.Models;
 using BookApi.OpenApi;
 using BookApi.Store;
-using BookStats.Autorest;
-using BookStats.Autorest.Models;
+using BookStats.Client;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -47,12 +46,15 @@ namespace BookApi.Controllers
       var book = await _bookStore.GetBook(bookId);
       if (book == null) return NotFound();
 
-      BookStatsModel stats = null;
+      BookStats.Client.BookStats stats = null;
       try
       {
-        stats = _bookStats.GetBookStats(bookId);
+        stats = await _bookStats.GetBookStatsAsync(bookId);
       }
-      catch (Exception) { }
+      catch (Exception ex)
+      {
+        _logger.LogWarning(ex, "Could not get the stats for book {BookId}", bookId);
+      }
 
       return Ok(new BookWithStats {
         Id = book.Id,

@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
-  <!-- Write the OpenAPI document to openapi/BookApi.json on every build. -->
+  <!-- Write the OpenAPI document to openapi/BookApi.json on every build. The integration tests generate their client from it. -->
   <PropertyGroup>
     <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>

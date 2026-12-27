@@ -10,7 +10,10 @@
     <PackageReference Include="FluentAssertions" Version="5.10.3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-    <PackageReference Include="Microsoft.Rest.ClientRuntime" Version="2.3.22" />
+    <PackageReference Include="NSwag.MSBuild" Version="14.8.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="WireMock.Net" Version="1.4.5" />
     <PackageReference Include="xunit" Version="2.4.1" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.4.3">
@@ -26,5 +29,16 @@
   <ItemGroup>
     <ProjectReference Include="..\BookApi\BookApi.csproj" />
   </ItemGroup>
+
+  <!-- Generates Generated/BookApiClient.cs from the OpenAPI document of the BookApi.
+       Runs as part of the build, whenever the OpenAPI document is newer than the client. -->
+  <Target Name="GenerateClient" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences" Inputs="../BookApi/openapi/BookApi.json;$(MSBuildProjectFile)" Outputs="Generated/BookApiClient.cs">
+    <Exec Command="$(NSwagExe_Net100) openapi2csclient /input:../BookApi/openapi/BookApi.json /output:Generated/BookApiClient.cs /namespace:IntegrationTests.Clients /className:BookApiClient /useBaseUrl:false /jsonLibrary:SystemTextJson" />
+    <ItemGroup>
+      <!-- make sure a client which did not exist before is compiled, too -->
+      <Compile Remove="Generated/BookApiClient.cs" />
+      <Compile Include="Generated/BookApiClient.cs" />
+    </ItemGroup>
+  </Target>
 
 </Project>
