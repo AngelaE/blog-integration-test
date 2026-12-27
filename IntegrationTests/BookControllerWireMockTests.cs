@@ -1,5 +1,5 @@
 using BookApi.Store;
-using FluentAssertions;
+using AwesomeAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
 using System.Text.Json;

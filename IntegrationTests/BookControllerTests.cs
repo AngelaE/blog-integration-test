@@ -1,4 +1,4 @@
-using FluentAssertions;
+using AwesomeAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
 using System;
@@ -40,7 +40,7 @@ namespace BookApi.IntegrationTests
     }
 
     [Fact]
-    public void Get_Books_returns_404_if_not_found()
+    public async Task Get_Books_returns_404_if_not_found()
     {
       var client = _factory.CreateClient();
       var bookApiClient = new BookApiClient(client);
@@ -49,7 +49,7 @@ namespace BookApi.IntegrationTests
       Func<Task> requestBook = async () => await bookApiClient.GetBookAsync(-1);
 
       // Assert
-      requestBook.Should().Throw<ApiException>()
+      await requestBook.Should().ThrowAsync<ApiException>()
           .Where(e => e.StatusCode == (int)HttpStatusCode.NotFound);
     }
 

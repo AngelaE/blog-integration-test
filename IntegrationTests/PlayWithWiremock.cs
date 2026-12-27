@@ -1,5 +1,6 @@
-﻿using FluentAssertions;
+﻿using AwesomeAssertions;
 using System;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using WireMock.RequestBuilders;
@@ -36,12 +37,12 @@ namespace IntegrationTests
       client.BaseAddress = new Uri($"http://localhost:{port}");
       var response = await client.GetAsync("/ping");
 
-      response.StatusCode.Should().Be(200);
+      response.StatusCode.Should().Be(HttpStatusCode.OK);
       var body = await response.Content.ReadAsStringAsync();
       body.Should().BeEquivalentTo("pong");
 
       response = await client.GetAsync("xxx");
-      response.StatusCode.Should().Be(500);
+      response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
 
       server.Stop();
     }
