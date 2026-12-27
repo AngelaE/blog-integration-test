@@ -10,8 +10,8 @@ using Xunit.Abstractions;
 
 namespace IntegrationTests
 {
-  public class DefaultTestWebApplicationFactory<TStartup> : WebApplicationFactory<TStartup>
-        where TStartup : class
+  public class DefaultTestWebApplicationFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
+        where TEntryPoint : class
   {
     public ITestOutputHelper TestOutputHelper { get; set; }
     public WireMockServer BookStats { get; private set; }
