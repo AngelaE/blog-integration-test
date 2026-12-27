@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Linq;
 using WireMock.Server;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace IntegrationTests
 {

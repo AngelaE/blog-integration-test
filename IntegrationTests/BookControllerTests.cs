@@ -8,7 +8,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 using Type = IntegrationTests.Clients.Type;
 
 namespace BookApi.IntegrationTests
