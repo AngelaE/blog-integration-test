@@ -24,7 +24,7 @@ namespace IntegrationTests
       // Register the xUnit logger
       builder.ConfigureLogging(loggingBuilder =>
       {
-        loggingBuilder.AddProvider(new XUnitLoggerProvider(TestOutputHelper));
+        loggingBuilder.AddProvider(new XUnitLoggerProvider(() => TestOutputHelper));
       });
       builder.ConfigureServices(services =>
       {

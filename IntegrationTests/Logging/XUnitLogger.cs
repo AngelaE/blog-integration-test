@@ -7,26 +7,15 @@ using Xunit.Abstractions;
 
 namespace IntegrationTests.Logging
 {
-  internal sealed class XUnitLogger<T> : XUnitLogger, ILogger<T>
-  {
-    public XUnitLogger(ITestOutputHelper testOutputHelper, LoggerExternalScopeProvider scopeProvider)
-        : base(testOutputHelper, scopeProvider, typeof(T).FullName)
-    {
-    }
-  }
-
   internal class XUnitLogger : ILogger
   {
-    private readonly ITestOutputHelper _testOutputHelper;
+    private readonly Func<ITestOutputHelper> _getTestOutputHelper;
     private readonly string _categoryName;
     private readonly LoggerExternalScopeProvider _scopeProvider;
 
-    public static ILogger CreateLogger(ITestOutputHelper testOutputHelper) => new XUnitLogger(testOutputHelper, new LoggerExternalScopeProvider(), "");
-    public static ILogger<T> CreateLogger<T>(ITestOutputHelper testOutputHelper) => new XUnitLogger<T>(testOutputHelper, new LoggerExternalScopeProvider());
-
-    public XUnitLogger(ITestOutputHelper testOutputHelper, LoggerExternalScopeProvider scopeProvider, string categoryName)
+    public XUnitLogger(Func<ITestOutputHelper> getTestOutputHelper, LoggerExternalScopeProvider scopeProvider, string categoryName)
     {
-      _testOutputHelper = testOutputHelper;
+      _getTestOutputHelper = getTestOutputHelper;
       _scopeProvider = scopeProvider;
       _categoryName = categoryName;
     }
@@ -54,7 +43,14 @@ namespace IntegrationTests.Logging
         state.Append(scope);
       }, sb);
 
-      _testOutputHelper.WriteLine(sb.ToString());
+      try
+      {
+        _getTestOutputHelper()?.WriteLine(sb.ToString());
+      }
+      catch (InvalidOperationException)
+      {
+        // no test is running, for example when the service shuts down after the last test
+      }
     }
 
     private static string GetLogLevelString(LogLevel logLevel)
