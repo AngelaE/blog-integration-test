@@ -60,6 +60,7 @@ namespace BookApi.Controllers
         Id = book.Id,
         Author = book.Author,
         Title = book.Title,
+        Summary = book.Summary,
         Type = book.Type,
         CopiesSold = stats?.CopiesSold,
       });

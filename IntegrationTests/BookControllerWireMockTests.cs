@@ -59,9 +59,15 @@ namespace BookApi.IntegrationTests
       var book = await bookApiClient.GetBookAsync(createdBook.Id);
 
       // Assert
-      book.Should().NotBeNull();
-      book.CopiesSold.Should().NotBeNull();
-      book.CopiesSold.Value.Should().Be(99);
+      book.Should().BeEquivalentTo(new BookWithStats
+      {
+        Id = 1,
+        Title = "my new book",
+        Author = "a great author",
+        Summary = "my summary is short",
+        Type = Type.EBook,
+        CopiesSold = 99,
+      });
     }
 
     private async Task<BookApi.Models.Book> AddBook()
