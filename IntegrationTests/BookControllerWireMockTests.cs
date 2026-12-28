@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BookApi.IntegrationTests
 {
