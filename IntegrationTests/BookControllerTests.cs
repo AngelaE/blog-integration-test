@@ -1,8 +1,6 @@
 using FluentAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
-using IntegrationTests.Clients.Models;
-using Microsoft.Rest;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -11,7 +9,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
-using Type = IntegrationTests.Clients.Models.Type;
+using Type = IntegrationTests.Clients.Type;
 
 namespace BookApi.IntegrationTests
 {
@@ -31,10 +29,10 @@ namespace BookApi.IntegrationTests
     public async Task Get_Books_returns_empty_list()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
 
       // Act
-      var books = await bookApiClient.Books.GetAllAsync();
+      var books = await bookApiClient.GetAllBooksAsync();
 
       // Assert
       books.Should().NotBeNull();
@@ -45,14 +43,14 @@ namespace BookApi.IntegrationTests
     public void Get_Books_returns_404_if_not_found()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
 
       // Act
-      Func<Task> requestBook = async () => await bookApiClient.Books.GetAsync(-1);
+      Func<Task> requestBook = async () => await bookApiClient.GetBookAsync(-1);
 
       // Assert
-      requestBook.Should().Throw<HttpOperationException>()
-          .Where(e => e.Response.StatusCode == System.Net.HttpStatusCode.NotFound);
+      requestBook.Should().Throw<ApiException>()
+          .Where(e => e.StatusCode == (int)HttpStatusCode.NotFound);
     }
 
 
@@ -60,10 +58,10 @@ namespace BookApi.IntegrationTests
     public async Task Book_can_be_created()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
 
       // Act
-      var book = await bookApiClient.Books.StoreBookAsync(new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook });
+      var book = await bookApiClient.StoreBookAsync(new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook });
 
       // Assert
       book.Should().NotBeNull();
@@ -73,8 +71,10 @@ namespace BookApi.IntegrationTests
     public async Task Create_book_throws_BadRequest_for_string_id()
     {
       var client = _factory.CreateClient();
+      // first create a valid model
       var bookString = JsonSerializer.Serialize(new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook });
-      bookString = bookString.Replace("3", "invalid");
+      // then invalidate a property (string instead of number)
+      bookString = bookString.Replace("3", "\"invalid\"");
 
       var content = new StringContent(bookString,
           Encoding.UTF8,

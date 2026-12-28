@@ -2,6 +2,7 @@ using BookApi.Store;
 using FluentAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
+using System.Text.Json;
 using System.Threading.Tasks;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -26,12 +27,12 @@ namespace BookApi.IntegrationTests
     public async Task Get_Books_returns_Book_Without_Stats()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
       var createdBook = await AddBook();
       _factory.BookStats.Reset();
 
       // Act
-      var book = await bookApiClient.Books.GetAsync(createdBook.Id);
+      var book = await bookApiClient.GetBookAsync(createdBook.Id);
 
       // Assert
       book.Should().NotBeNull();
@@ -42,23 +43,31 @@ namespace BookApi.IntegrationTests
     public async Task Get_Books_returns_Book_With_Stats_if_wiremock_is_started()
     {
       var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client, false);
+      var bookApiClient = new BookApiClient(client);
       var createdBook = await AddBook();
       _factory.BookStats.Reset();
       _factory.BookStats.Given(
           Request.Create().WithPath("/bookstat/1").UsingGet())
         .RespondWith(
           Response.Create()
-          .WithBodyAsJson(new BookStats.Autorest.Models.BookStatsModel { BookId = 1, CopiesSold = 99 })
+          .WithHeader("Content-Type", "application/json")
+          // the generated models have System.Text.Json attributes, which WithBodyAsJson ignores
+          .WithBody(JsonSerializer.Serialize(new BookStats.Client.BookStats { BookId = 1, CopiesSold = 99 }))
           .WithStatusCode(200));
 
       // Act
-      var book = await bookApiClient.Books.GetAsync(createdBook.Id);
+      var book = await bookApiClient.GetBookAsync(createdBook.Id);
 
       // Assert
-      book.Should().NotBeNull();
-      book.CopiesSold.Should().NotBeNull();
-      book.CopiesSold.Value.Should().Be(99);
+      book.Should().BeEquivalentTo(new BookWithStats
+      {
+        Id = 1,
+        Title = "my new book",
+        Author = "a great author",
+        Summary = "my summary is short",
+        Type = Type.EBook,
+        CopiesSold = 99,
+      });
     }
 
     private async Task<BookApi.Models.Book> AddBook()

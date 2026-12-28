@@ -1,6 +1,6 @@
 using BookApi.Configuration;
 using BookApi.Store;
-using BookStats.Autorest;
+using BookStats.Client;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,15 +9,11 @@ builder.Services.AddControllers();
 
 builder.Services.AddSingleton<IBookStore, InMemoryBookStore>();
 builder.Services.AddSingleton<IServiceDiscovery, ServiceDiscovery>();
-builder.Services.AddHttpClient();
-builder.Services.AddScoped<IBookStatsClient, BookStatsClient>(services =>
-{
-  var httpClient = services.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(IBookStatsClient));
-  return new BookStatsClient(services.GetRequiredService<IServiceDiscovery>().GetServiceUri("bookstats"), httpClient);
-});
+builder.Services.AddHttpClient<IBookStatsClient, BookStatsClient>((services, httpClient) =>
+    httpClient.BaseAddress = services.GetRequiredService<IServiceDiscovery>().GetServiceUri("bookstats"));
 
 builder.Services.AddOpenApi(options =>
-    // By default enums which are sent as string have no type in the OpenAPI document. Client generators may then expect numbers.
+    // By default enums which are sent as string have no type in the OpenAPI document. NSwag would generate a client which expects numbers.
     options.AddSchemaTransformer((schema, context, cancellationToken) =>
     {
       if (context.JsonTypeInfo.Type.IsEnum) schema.Type = JsonSchemaType.String;

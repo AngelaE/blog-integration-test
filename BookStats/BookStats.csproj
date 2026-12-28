@@ -1,16 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Autorest\code-model-v1" />
-    <None Remove="code-model-v1" />
+    <PackageReference Include="NSwag.MSBuild" Version="14.8.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Rest.ClientRuntime" Version="2.3.22" />
-  </ItemGroup>
+  <!-- Generates Generated/BookStatsClient.cs from bookstats.yaml.
+       Runs as part of the build, whenever the OpenAPI document is newer than the client. -->
+  <Target Name="GenerateClient" BeforeTargets="CoreCompile" Inputs="bookstats.yaml;$(MSBuildProjectFile)" Outputs="Generated/BookStatsClient.cs">
+    <Exec Command="$(NSwagExe_Net100) openapi2csclient /input:bookstats.yaml /output:Generated/BookStatsClient.cs /namespace:BookStats.Client /className:BookStatsClient /generateClientInterfaces:true /useBaseUrl:false /jsonLibrary:SystemTextJson" />
+    <ItemGroup>
+      <!-- make sure a client which did not exist before is compiled, too -->
+      <Compile Remove="Generated/BookStatsClient.cs" />
+      <Compile Include="Generated/BookStatsClient.cs" />
+    </ItemGroup>
+  </Target>
 
 </Project>
