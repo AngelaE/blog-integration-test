@@ -53,19 +53,6 @@ namespace BookApi.IntegrationTests
     }
 
 
-    [Fact(Skip = "Creating a book at the wrong time will cause test failures. This test would need to go into a separate fixture")]
-    public async Task Book_can_be_created()
-    {
-      var client = _factory.CreateClient();
-      var bookApiClient = new BookApiClient(client);
-
-      // Act
-      var book = await bookApiClient.StoreBookAsync(new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook });
-
-      // Assert
-      book.Should().NotBeNull();
-    }
-
     [Fact]
     public async Task Create_book_throws_BadRequest_for_string_id()
     {
