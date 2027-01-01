@@ -19,4 +19,7 @@ jobs:
     - name: Build
       run: dotnet build --no-restore
     - name: Test
-      run: dotnet test --no-build --output Detailed
+      run: dotnet test --no-build --output Detailed --report-xunit-trx --report-xunit-trx-filename tests.trx --results-directory TestResults
+    - name: Show test results and output in the run summary
+      if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      run: python3 .github/workflows/test-summary.py TestResults/tests.trx >> "$GITHUB_STEP_SUMMARY"
