@@ -24,18 +24,20 @@ namespace BookApi.IntegrationTests
       _factory.TestOutputHelper = outputHelper;
     }
 
+    // The tests in this class share the service and its books. Do not rely on the number of books, and use a different id in each test.
     [Fact]
-    public async Task Get_Books_returns_empty_list()
+    public async Task Get_Books_returns_created_book()
     {
       var client = _factory.CreateClient();
       var bookApiClient = new BookApiClient(client);
+      var newBook = new Book { Id = 4, Title = "listed title", Author = "listed author", Summary = "listed summary", Type = Type.Paperback };
+      await bookApiClient.StoreBookAsync(newBook);
 
       // Act
       var books = await bookApiClient.GetAllBooksAsync();
 
       // Assert
-      books.Should().NotBeNull();
-      books.Count.Should().Be(0);
+      books.Should().ContainEquivalentOf(newBook);
     }
 
     [Fact]
@@ -52,6 +54,19 @@ namespace BookApi.IntegrationTests
           .Where(e => e.StatusCode == (int)HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task Book_can_be_created()
+    {
+      var client = _factory.CreateClient();
+      var bookApiClient = new BookApiClient(client);
+      var newBook = new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook };
+
+      // Act
+      var book = await bookApiClient.StoreBookAsync(newBook);
+
+      // Assert
+      book.Should().BeEquivalentTo(newBook);
+    }
 
     [Fact]
     public async Task Create_book_throws_BadRequest_for_string_id()
