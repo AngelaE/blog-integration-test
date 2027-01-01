@@ -46,12 +46,12 @@ namespace BookApi.IntegrationTests
       var createdBook = await AddBook();
       _factory.BookStats.Reset();
       _factory.BookStats.Given(
-          Request.Create().WithPath("/bookstat/1").UsingGet())
+          Request.Create().WithPath($"/bookstat/{createdBook.Id}").UsingGet())
         .RespondWith(
           Response.Create()
           .WithHeader("Content-Type", "application/json")
           // the generated models have System.Text.Json attributes, which WithBodyAsJson ignores
-          .WithBody(JsonSerializer.Serialize(new BookStats.Client.BookStats { BookId = 1, CopiesSold = 99 }))
+          .WithBody(JsonSerializer.Serialize(new BookStats.Client.BookStats { BookId = createdBook.Id, CopiesSold = 99 }))
           .WithStatusCode(200));
 
       // Act
@@ -60,7 +60,7 @@ namespace BookApi.IntegrationTests
       // Assert
       book.Should().BeEquivalentTo(new BookWithStats
       {
-        Id = 1,
+        Id = createdBook.Id,
         Title = "my new book",
         Author = "a great author",
         Summary = "my summary is short",
@@ -72,16 +72,14 @@ namespace BookApi.IntegrationTests
     private async Task<BookApi.Models.Book> AddBook()
     {
       var bookStore = _factory.Services.GetService(typeof(IBookStore)) as IBookStore;
-      var book = new BookApi.Models.Book {
-        Id = 1,
+      var book = new BookApi.Models.NewBook {
         Title = "my new book",
         Author = "a great author",
         Summary = "my summary is short",
         Type = BookApi.Models.Type.eBook,
       };
 
-      await bookStore.AddBook(book);
-      return book;
+      return await bookStore.AddBook(book);
     }
   }
 }

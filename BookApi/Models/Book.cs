@@ -13,6 +13,23 @@ namespace BookApi.Models
     eBook
   }
 
+  /// <summary>
+  /// A book to be stored. It has no id, because the API creates it.
+  /// </summary>
+  public class NewBook
+  {
+    [Required]
+    public string Title { get; init; }
+
+    [Required]
+    public string Author { get; init; }
+
+    public string Summary { get; init; }
+
+    [Required]
+    public Type Type { get; init; }
+  }
+
   public class Book
   {
     [Required]
