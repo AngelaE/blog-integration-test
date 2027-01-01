@@ -68,11 +68,11 @@ namespace BookApi.Controllers
 
     [HttpPost(Name = "StoreBook")]
     [ProducesResponseType(typeof(Book), StatusCodes.Status200OK)]
-    public async Task<IActionResult> StoreBook(Book book)
+    public async Task<IActionResult> StoreBook(CreateBookRequest request)
     {
-      if (book == null) return BadRequest();
+      if (request == null) return BadRequest();
 
-      await _bookStore.AddBook(book);
+      var book = await _bookStore.AddBook(request);
 
       return Ok(book);
     }

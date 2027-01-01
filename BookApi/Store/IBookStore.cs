@@ -6,7 +6,11 @@ namespace BookApi.Store
 {
   public interface IBookStore
   {
-    Task AddBook(Book book);
+    /// <summary>
+    /// Stores the book with a new id
+    /// </summary>
+    /// <returns>The stored book, including the id</returns>
+    Task<Book> AddBook(CreateBookRequest request);
     Task<IEnumerable<Book>> GetBooks();
     Task<Book> GetBook(int id);
   }

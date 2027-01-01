@@ -24,18 +24,20 @@ namespace BookApi.IntegrationTests
       _factory.TestOutputHelper = outputHelper;
     }
 
+    // The tests in this class share the service and its books. Do not rely on the number of books or on specific ids.
     [Fact]
-    public async Task Get_Books_returns_empty_list()
+    public async Task Get_Books_returns_created_book()
     {
       var client = _factory.CreateClient();
       var bookApiClient = new BookApiClient(client);
+      var newBook = new CreateBookRequest { Title = "listed title", Author = "listed author", Summary = "listed summary", Type = Type.Paperback };
+      var createdBook = await bookApiClient.StoreBookAsync(newBook);
 
       // Act
       var books = await bookApiClient.GetAllBooksAsync();
 
       // Assert
-      books.Should().NotBeNull();
-      books.Count.Should().Be(0);
+      books.Should().ContainEquivalentOf(createdBook);
     }
 
     [Fact]
@@ -52,28 +54,29 @@ namespace BookApi.IntegrationTests
           .Where(e => e.StatusCode == (int)HttpStatusCode.NotFound);
     }
 
-
-    [Fact(Skip = "Creating a book at the wrong time will cause test failures. This test would need to go into a separate fixture")]
+    [Fact]
     public async Task Book_can_be_created()
     {
       var client = _factory.CreateClient();
       var bookApiClient = new BookApiClient(client);
+      var newBook = new CreateBookRequest { Title = "test title", Author = "author", Type = Type.EBook };
 
       // Act
-      var book = await bookApiClient.StoreBookAsync(new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook });
+      var book = await bookApiClient.StoreBookAsync(newBook);
 
       // Assert
-      book.Should().NotBeNull();
+      book.Should().BeEquivalentTo(newBook);
+      book.Id.Should().BePositive();
     }
 
     [Fact]
-    public async Task Create_book_throws_BadRequest_for_string_id()
+    public async Task Create_book_throws_BadRequest_for_invalid_type()
     {
       var client = _factory.CreateClient();
       // first create a valid model
-      var bookString = JsonSerializer.Serialize(new Book { Id = 3, Title = "test title", Author = "author", Type = Type.EBook });
-      // then invalidate a property (string instead of number)
-      bookString = bookString.Replace("3", "\"invalid\"");
+      var bookString = JsonSerializer.Serialize(new CreateBookRequest { Title = "test title", Author = "author", Type = Type.EBook });
+      // then invalidate a property (unknown type of book)
+      bookString = bookString.Replace("EBook", "invalid");
 
       var content = new StringContent(bookString,
           Encoding.UTF8,
