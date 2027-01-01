@@ -140,7 +140,7 @@ namespace IntegrationTests.Clients
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<Book> StoreBookAsync(NewBook body)
+        public virtual System.Threading.Tasks.Task<Book> StoreBookAsync(CreateBookRequest body)
         {
             return StoreBookAsync(body, System.Threading.CancellationToken.None);
         }
@@ -148,7 +148,7 @@ namespace IntegrationTests.Clients
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<Book> StoreBookAsync(NewBook body, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<Book> StoreBookAsync(CreateBookRequest body, System.Threading.CancellationToken cancellationToken)
         {
             if (body == null)
                 throw new System.ArgumentNullException("body");
@@ -579,10 +579,10 @@ namespace IntegrationTests.Clients
     }
 
     /// <summary>
-    /// A book to be stored. It has no id, because the API creates it.
+    /// The book to create. It has no id, because the API creates it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class NewBook
+    public partial class CreateBookRequest
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("title")]

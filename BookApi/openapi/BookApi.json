@@ -37,12 +37,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NewBook"
+                "$ref": "#/components/schemas/CreateBookRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/NewBook"
+                "$ref": "#/components/schemas/CreateBookRequest"
               }
             }
           },
@@ -199,7 +199,7 @@
           }
         }
       },
-      "NewBook": {
+      "CreateBookRequest": {
         "required": [
           "title",
           "author",
@@ -229,7 +229,7 @@
             "$ref": "#/components/schemas/Type"
           }
         },
-        "description": "A book to be stored. It has no id, because the API creates it."
+        "description": "The book to create. It has no id, because the API creates it."
       },
       "Type": {
         "enum": [

@@ -10,7 +10,7 @@ namespace BookApi.Store
     /// Stores the book with a new id
     /// </summary>
     /// <returns>The stored book, including the id</returns>
-    Task<Book> AddBook(NewBook newBook);
+    Task<Book> AddBook(CreateBookRequest request);
     Task<IEnumerable<Book>> GetBooks();
     Task<Book> GetBook(int id);
   }

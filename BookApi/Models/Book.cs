@@ -14,9 +14,9 @@ namespace BookApi.Models
   }
 
   /// <summary>
-  /// A book to be stored. It has no id, because the API creates it.
+  /// The book to create. It has no id, because the API creates it.
   /// </summary>
-  public class NewBook
+  public class CreateBookRequest
   {
     [Required]
     public string Title { get; init; }

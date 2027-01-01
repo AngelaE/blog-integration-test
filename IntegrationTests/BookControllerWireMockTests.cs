@@ -72,7 +72,7 @@ namespace BookApi.IntegrationTests
     private async Task<BookApi.Models.Book> AddBook()
     {
       var bookStore = _factory.Services.GetService(typeof(IBookStore)) as IBookStore;
-      var book = new BookApi.Models.NewBook {
+      var book = new BookApi.Models.CreateBookRequest {
         Title = "my new book",
         Author = "a great author",
         Summary = "my summary is short",

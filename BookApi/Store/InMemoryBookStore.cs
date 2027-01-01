@@ -11,14 +11,14 @@ namespace BookApi.Store
     private List<Book> _books = new();
     private int _lastId;
 
-    public Task<Book> AddBook(NewBook newBook)
+    public Task<Book> AddBook(CreateBookRequest request)
     {
       var book = new Book {
         Id = Interlocked.Increment(ref _lastId),
-        Title = newBook.Title,
-        Author = newBook.Author,
-        Summary = newBook.Summary,
-        Type = newBook.Type,
+        Title = request.Title,
+        Author = request.Author,
+        Summary = request.Summary,
+        Type = request.Type,
       };
       _books.Add(book);
       return Task.FromResult(book);

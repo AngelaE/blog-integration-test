@@ -30,7 +30,7 @@ namespace BookApi.IntegrationTests
     {
       var client = _factory.CreateClient();
       var bookApiClient = new BookApiClient(client);
-      var newBook = new NewBook { Title = "listed title", Author = "listed author", Summary = "listed summary", Type = Type.Paperback };
+      var newBook = new CreateBookRequest { Title = "listed title", Author = "listed author", Summary = "listed summary", Type = Type.Paperback };
       var createdBook = await bookApiClient.StoreBookAsync(newBook);
 
       // Act
@@ -59,7 +59,7 @@ namespace BookApi.IntegrationTests
     {
       var client = _factory.CreateClient();
       var bookApiClient = new BookApiClient(client);
-      var newBook = new NewBook { Title = "test title", Author = "author", Type = Type.EBook };
+      var newBook = new CreateBookRequest { Title = "test title", Author = "author", Type = Type.EBook };
 
       // Act
       var book = await bookApiClient.StoreBookAsync(newBook);
@@ -74,7 +74,7 @@ namespace BookApi.IntegrationTests
     {
       var client = _factory.CreateClient();
       // first create a valid model
-      var bookString = JsonSerializer.Serialize(new NewBook { Title = "test title", Author = "author", Type = Type.EBook });
+      var bookString = JsonSerializer.Serialize(new CreateBookRequest { Title = "test title", Author = "author", Type = Type.EBook });
       // then invalidate a property (unknown type of book)
       bookString = bookString.Replace("EBook", "invalid");
 
