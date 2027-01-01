@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # for the comment with the link to the test results
     steps:
     - uses: actions/checkout@v7
     - name: Setup .NET
@@ -22,4 +25,26 @@ jobs:
       run: dotnet test --no-build --output Detailed --report-xunit-trx --report-xunit-trx-filename tests.trx --results-directory TestResults
     - name: Show test results and output in the run summary
       if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-      run: python3 .github/workflows/test-summary.py TestResults/tests.trx >> "$GITHUB_STEP_SUMMARY"
+      run: |
+        python3 .github/workflows/test-summary.py TestResults/tests.trx > TestResults/summary.md
+        cat TestResults/summary.md >> "$GITHUB_STEP_SUMMARY"
+    - name: Link the test results in a pull request comment
+      # the token is read-only for pull requests from forks
+      if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        COMMENTS: repos/${{ github.repository }}/issues
+        PR: ${{ github.event.pull_request.number }}
+        SHA: ${{ github.event.pull_request.head.sha }}
+        SUMMARY_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}#summary-${{ job.check_run_id }}
+      run: |
+        marker='<!-- test-results -->'
+        counts=$(grep -m1 -E '^[0-9]+ tests: ' TestResults/summary.md || echo 'No test results, see the job log')
+        body=$(printf '%s\n**[Test results and output](%s)** for %s\n\n%s' "$marker" "$SUMMARY_URL" "$SHA" "$counts")
+        # update the comment of the previous push, if there is one
+        id=$(gh api --paginate "$COMMENTS/$PR/comments" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "$COMMENTS/comments/$id" -f body="$body" --silent
+        else
+          gh api "$COMMENTS/$PR/comments" -f body="$body" --silent
+        fi
