@@ -41,6 +41,7 @@ namespace BookApi.Controllers
 
     [HttpGet("{bookId:int}", Name = "GetBook")]
     [ProducesResponseType(typeof(BookWithStats), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(int bookId)
     {
       var book = await _bookStore.GetBook(bookId);
@@ -68,6 +69,7 @@ namespace BookApi.Controllers
 
     [HttpPost(Name = "StoreBook")]
     [ProducesResponseType(typeof(Book), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> StoreBook(CreateBookRequest request)
     {
       if (request == null) return BadRequest();

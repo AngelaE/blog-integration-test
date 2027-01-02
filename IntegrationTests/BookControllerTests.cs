@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using IntegrationTests;
 using IntegrationTests.Clients;
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -91,5 +92,35 @@ namespace BookApi.IntegrationTests
       _outputHelper.WriteLine(await response.Content.ReadAsStringAsync());
     }
 
+    [Theory]
+    [InlineData("""{ "title": "test title", "author": "author" }""")]
+    [InlineData("""{ "title": "test title", "author": "author", "type": 99 }""")]
+    [InlineData("""{ "title": "test title", "author": "author", "type": "99" }""")]
+    [InlineData("""{ "title": "test title", "author": "author", "type": "Paperback, eBook" }""")]
+    public async Task Create_book_returns_BadRequest_for_missing_or_undefined_type(string bookString)
+    {
+      var client = _factory.CreateClient();
+      var content = new StringContent(bookString, Encoding.UTF8, "application/json");
+
+      // Act
+      var response = await client.PostAsync("Books", content);
+
+      // Assert
+      response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Books_created_in_parallel_are_all_stored()
+    {
+      var bookApiClient = new BookApiClient(_factory.CreateClient());
+
+      // Act
+      var createdBooks = await Task.WhenAll(Enumerable.Range(0, 500).Select(i => Task.Run(() =>
+          bookApiClient.StoreBookAsync(new CreateBookRequest { Title = $"parallel {i}", Author = "author", Type = Type.EBook }))));
+
+      // Assert
+      var books = await bookApiClient.GetAllBooksAsync();
+      books.Select(b => b.Id).Should().Contain(createdBooks.Select(b => b.Id));
+    }
   }
 }

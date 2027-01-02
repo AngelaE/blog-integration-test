@@ -15,7 +15,7 @@ namespace IntegrationTests
     [Fact]
     public async Task Test()
     {
-      var server = WireMockServer.Start();
+      using var server = WireMockServer.Start();
 
       server.Given(
           Request.Create().WithPath("/ping").UsingGet()
@@ -32,7 +32,7 @@ namespace IntegrationTests
               .WithStatusCode(500)
               .WithDelay(TimeSpan.FromSeconds(3)));
 
-      var client = new HttpClient();
+      using var client = new HttpClient();
       var port = server.Ports[0];
       client.BaseAddress = new Uri($"http://localhost:{port}");
       var response = await client.GetAsync("/ping");
@@ -43,8 +43,6 @@ namespace IntegrationTests
 
       response = await client.GetAsync("xxx");
       response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
-
-      server.Stop();
     }
   }
 }
