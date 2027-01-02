@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace BookApi.Controllers
@@ -33,6 +34,8 @@ namespace BookApi.Controllers
     /// Get the list of all books
     /// </summary>
     /// <returns></returns>
+    // Not for production: this returns all books at once. Better: add paging with a maximum page size.
+    // See https://learn.microsoft.com/azure/architecture/best-practices/api-design
     [HttpGet(Name = "GetAllBooks")]
     public async Task<IEnumerable<Book>> Get()
     {
@@ -42,7 +45,7 @@ namespace BookApi.Controllers
     [HttpGet("{bookId:int}", Name = "GetBook")]
     [ProducesResponseType(typeof(BookWithStats), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int bookId)
+    public async Task<IActionResult> Get(int bookId, CancellationToken cancellationToken)
     {
       var book = await _bookStore.GetBook(bookId);
       if (book == null) return NotFound();
@@ -50,9 +53,12 @@ namespace BookApi.Controllers
       BookStats.Client.BookStats stats = null;
       try
       {
-        stats = await _bookStats.GetBookStatsAsync(bookId);
+        stats = await _bookStats.GetBookStatsAsync(bookId, cancellationToken);
       }
-      catch (Exception ex)
+      // Not for production: this also hides programming errors. Better: only catch the errors which are expected
+      // when the service is not available, for example ApiException and HttpRequestException.
+      // See https://learn.microsoft.com/dotnet/standard/exceptions/best-practices-for-exceptions
+      catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
       {
         _logger.LogWarning(ex, "Could not get the stats for book {BookId}", bookId);
       }
@@ -67,6 +73,8 @@ namespace BookApi.Controllers
       });
     }
 
+    // Not for production: a REST API should return 201 (Created) with the URL of the new book in the Location header,
+    // for example with CreatedAtAction(). See https://learn.microsoft.com/azure/architecture/best-practices/api-design
     [HttpPost(Name = "StoreBook")]
     [ProducesResponseType(typeof(Book), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

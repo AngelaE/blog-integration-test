@@ -9,6 +9,9 @@ builder.Services.AddControllers();
 
 builder.Services.AddSingleton<IBookStore, InMemoryBookStore>();
 builder.Services.AddSingleton<IServiceDiscovery, ServiceDiscovery>();
+// Not for production: a stats service which hangs blocks the request for 100 seconds, the default timeout of HttpClient.
+// Better: add a short timeout, retries and a circuit breaker with AddStandardResilienceHandler().
+// See https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 builder.Services.AddHttpClient<IBookStatsClient, BookStatsClient>((services, httpClient) =>
     httpClient.BaseAddress = services.GetRequiredService<IServiceDiscovery>().GetServiceUri("bookstats"));
 
@@ -27,6 +30,12 @@ if (app.Environment.IsDevelopment())
   app.MapOpenApi();
 }
 
+// Not for production: there is no authentication or authorization, so everybody can read and create books.
+// See https://learn.microsoft.com/aspnet/core/security/
+// Not for production: the API accepts plain HTTP. Better: only accept HTTPS.
+// See https://learn.microsoft.com/aspnet/core/security/enforcing-ssl
+// Not for production: the number of requests is not limited.
+// See https://learn.microsoft.com/aspnet/core/performance/rate-limit
 app.MapControllers();
 
 app.Run();

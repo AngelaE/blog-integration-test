@@ -26,6 +26,8 @@ namespace BookApi.Models
   /// </summary>
   public class CreateBookRequest
   {
+    // Not for production: the length of the texts is not limited. Better: add [StringLength] to each of them.
+    // See https://learn.microsoft.com/aspnet/core/mvc/models/validation
     [Required]
     public string Title { get; init; }
 

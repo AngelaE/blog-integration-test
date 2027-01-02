@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookApi.Store
 {
+  // Not for production: the books are lost on a restart, are not shared between instances of the service,
+  // and use more and more memory, because their number is not limited.
+  // Better: use a database, for example with EF Core. See https://learn.microsoft.com/ef/core/
   public class InMemoryBookStore : IBookStore
   {
     // the store is a singleton, so parallel requests use it at the same time
