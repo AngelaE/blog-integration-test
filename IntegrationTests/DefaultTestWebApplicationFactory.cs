@@ -19,7 +19,6 @@ namespace IntegrationTests
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
       BookStats = WireMockServer.Start();
-      var discovery = new TestDiscovery(BookStats);
 
       // Register the xUnit logger
       builder.ConfigureLogging(loggingBuilder =>
@@ -38,7 +37,8 @@ namespace IntegrationTests
     protected override void Dispose(bool disposing)
     {
       base.Dispose(disposing);
-      BookStats.Stop();
+      // null if no test created a client
+      BookStats?.Stop();
     }
   }
 }
